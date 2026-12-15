@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eric Phong, computer engineering student</title>
+<meta name="description" content="Eric Phong studies computer engineering at the University of Saskatchewan and runs Phongtography Photos, an event photography business in Saskatoon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<!--
+  HOW TO EDIT
+  Search this file for "todo". Each <mark class="todo">...</mark> is a gap only you can fill.
+  Replace the whole tag, including <mark> and </mark>, with your own words, or delete its line.
+
+  To add a screenshot:  <img src="images/board.jpg" alt="What the picture shows">
+  To add a video:       <video src="demo.mp4" controls></video>  or link to YouTube
+-->
+<style>
+:root{--pad:#dfead6;--sheet:#f3f8ee;--rule:#a9c6a0;--ink:#15291c;--soft:#42594a;--pen:#2340b8;--red:#a82420}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pad);color:var(--ink);font:400 1.0625rem/1.6 Archivo,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:70rem;margin:auto;padding:0 1.5rem}
+a{color:var(--pen);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.9rem,9.5vw,7.2rem);font-stretch:125%;font-weight:750;letter-spacing:-.045em;line-height:.95}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-stretch:118%;font-weight:700;letter-spacing:-.025em}
+h3{font-size:1.45rem;font-stretch:112%;font-weight:700;letter-spacing:-.01em}
+p{margin:.8rem 0 0;max-width:62ch}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1.4rem 0}
+nav a{color:var(--ink)}
+.intro{display:grid;grid-template-columns:1fr;gap:1rem;padding:2.5rem 0 2.5rem}
+.intro p{font-size:1.25rem;line-height:1.5;max-width:54ch}
+.filter{background:var(--sheet);border:1px solid var(--rule);padding:1.25rem 1.25rem 1.4rem;margin:0}
+.filter svg{display:block;width:100%;height:clamp(230px,36vw,400px)}
+.filter figcaption{max-width:70ch;margin-bottom:.8rem}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem 2rem;margin-top:1rem}
+.controls label{display:grid;gap:.35rem;font-size:.95rem}
+input[type=range]{width:100%;height:1.8rem;margin:0;accent-color:var(--pen)}
+select{font:inherit;color:inherit;background:var(--pad);border:1px solid var(--soft);padding:.3rem .5rem;width:100%}
+output{font-variant-numeric:tabular-nums}
+.result{margin-top:1rem}
+section{padding:5rem 0 0}
+.project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem 3.5rem;align-items:center;padding:2.5rem 0}
+.project+.project{border-top:1px solid var(--rule)}
+.project>svg{width:100%;height:auto;background:var(--sheet)}
+svg text{font-family:Archivo,Arial,sans-serif;fill:var(--ink);font-size:14px}
+.box{fill:var(--pad);stroke:var(--ink);stroke-width:1.5}
+.dut{fill:var(--pen)}
+svg .on{fill:#fff}
+.wire{fill:none;stroke:var(--ink);stroke-width:1.5;marker-end:url(#a)}
+.axis{stroke:var(--soft);stroke-width:1.2}
+.dot{fill:var(--pen)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem 3rem;margin-top:2rem}
+.todo{background:#ffe3dc;color:var(--red);padding:.05em .3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.contact{font-size:1.2rem;display:flex;flex-wrap:wrap;gap:.6rem 2rem;padding:0;margin:1.5rem 0 0;list-style:none}
+footer{padding:5rem 0 3rem}
+@media(max-width:760px){.controls,.project{grid-template-columns:minmax(0,1fr)}section{padding-top:3.5rem}.intro{padding-top:1.5rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.community{grid-template-columns:1fr}
+/* Welcome screen and music player */
+.welcome{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;background:var(--pad);color:var(--ink)}
+.welcome[open]{display:grid;place-content:center;justify-items:start;gap:1.5rem}
+.welcome form{display:flex;flex-wrap:wrap;gap:1rem}
+button{font:inherit;font-weight:600;padding:.7rem 1.2rem;border:1.5px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer}
+button.main{background:var(--pen);color:#fff}
+.player{position:fixed;right:1rem;bottom:1rem;width:240px;background:var(--sheet);border:1px solid var(--soft)}
+.player iframe{display:block;width:100%;height:200px;border:0}
+.player button{width:100%;border:0;padding:.5rem}
+body.playing footer{padding-bottom:18rem}
+</style>
+</head>
+<body>
+<dialog class="welcome" id="welcome" aria-labelledby="hello">
+  <h1 id="hello">Eric Phong</h1>
+  <form method="dialog">
+    <button class="main" value="music">Enter with music</button>
+    <button value="quiet">Enter without music</button>
+  </form>
+</dialog>
+<aside class="player" id="player" aria-label="Music" hidden></aside>
+
+<div class="wrap">
+<nav aria-label="Page"><a href="#business">Business</a><a href="#about">About</a><a href="#contact">Contact</a><a href="https://github.com/EricPhong">GitHub</a></nav>
+
+<main>
+<header class="intro">
+  <h1>Eric Phong</h1>
+  <p>I study computer engineering at the University of Saskatchewan and run an event photography business in Saskatoon.</p>
+  <p><mark class="todo">Add what you want next, e.g. the role you want and when you can start.</mark></p>
+</header>
+
+<figure class="filter">
+  <figcaption>This is a working low-pass FIR filter. Change the window or the number of taps and watch the stopband move.</figcaption>
+  <svg id="plot" role="img" aria-label="Magnitude response of the low-pass filter, in decibels against frequency"></svg>
+  <div class="controls">
+    <label>Window
+      <select id="win"><option value="rect">Rectangular</option><option value="hamming" selected>Hamming</option><option value="blackman">Blackman</option><option value="kaiser">Kaiser, β = 6</option></select>
+    </label>
+    <label><span>Taps: <output id="nOut"></output></span><input id="taps" type="range" min="11" max="101" step="2" value="41"></label>
+    <label><span>Cutoff: <output id="fOut"></output> cycles/sample</span><input id="cut" type="range" min="0.08" max="0.35" step="0.01" value="0.18"></label>
+  </div>
+  <p class="result" id="result"></p>
+</figure>
+
+<section id="business">
+  <h2>Business</h2>
+
+  <article class="project">
+    <div>
+      <h3>Phongtography Photos</h3>
+      <p>I run an event photography business serving Saskatoon and area. That makes me responsible for the whole job, from the first message to the finished photos.</p>
+      <p><mark class="todo">Add a result: events covered, repeat clients, or a short client quote.</mark></p>
+      <p><a href="https://phongtography.com">See the photography portfolio</a></p>
+    </div>
+    <svg viewBox="0 0 480 270" role="img" aria-label="A client job: enquiry, quote, event, then delivery">
+      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#15291c"/></marker></defs>
+      <path class="wire" d="M190 75H288"/><path class="wire" d="M360 102V166"/><path class="wire" d="M290 195H192"/>
+      <rect class="box" x="50" y="48" width="140" height="54"/><rect class="box" x="290" y="48" width="140" height="54"/><rect class="dut" x="290" y="168" width="140" height="54"/><rect class="box" x="50" y="168" width="140" height="54"/>
+      <g text-anchor="middle"><text x="120" y="80">Enquiry</text><text x="360" y="80">Quote</text><text class="on" x="360" y="200">Event</text><text x="120" y="200">Delivery</text></g>
+    </svg>
+  </article>
+
+  <article class="project">
+    <div>
+      <h3>Event coverage with on-site printing</h3>
+      <p>Clients book coverage by the hour and can add 8.5 × 11 inch prints made at the event. The base service stays simple, and the add-on lets guests leave with a photo in hand.</p>
+      <p><mark class="todo">Add how you set the price, or how often clients choose printing.</mark></p>
+    </div>
+    <svg viewBox="0 0 480 230" role="img" aria-label="Hourly coverage is the base service. On-site printing is an optional add-on.">
+      <rect class="dut" x="40" y="75" width="180" height="80"/><rect class="box" x="280" y="75" width="160" height="80" stroke-dasharray="6 5"/>
+      <g text-anchor="middle"><text class="on" x="130" y="111">Event coverage</text><text class="on" x="130" y="132">by the hour</text><text x="250" y="121" style="font-size:26px">+</text><text x="360" y="111">On-site prints</text><text x="360" y="132">optional</text></g>
+    </svg>
+  </article>
+
+  <article class="project">
+    <div>
+      <h3>A repeatable client workflow</h3>
+      <p>I am building a workspace that organizes client work into clear stages, so each job follows the same process instead of starting from scratch.</p>
+      <p><mark class="todo">Add what it has improved, such as time saved per job or faster replies.</mark></p>
+    </div>
+    <svg viewBox="0 0 480 230" role="img" aria-label="Different client jobs pass through one shared process">
+      <path class="wire" d="M140 45H165V115H198"/><path class="wire" d="M140 115H198"/><path class="wire" d="M140 185H165V115H198"/><path class="wire" d="M310 115H348"/>
+      <rect class="box" x="30" y="24" width="110" height="42"/><rect class="box" x="30" y="94" width="110" height="42"/><rect class="box" x="30" y="164" width="110" height="42"/><rect class="dut" x="200" y="80" width="110" height="70"/><rect class="box" x="350" y="88" width="105" height="54"/>
+      <g text-anchor="middle"><text x="85" y="50">Client job</text><text x="85" y="120">Client job</text><text x="85" y="190">Client job</text><text class="on" x="255" y="111">One shared</text><text class="on" x="255" y="130">process</text><text x="402" y="120">Delivery</text></g>
+    </svg>
+  </article>
+
+  <article class="project community">
+    <div>
+      <h3>Entrepreneurship at USask</h3>
+      <p>I volunteer with the Sigma program at the College of Engineering and with the USask entrepreneurship club.</p>
+      <p><mark class="todo">Add what you do there: an event you helped run, a team you supported, or your role.</mark></p>
+    </div>
+  </article>
+</section>
+
+<section id="learned">
+  <h2>What I have learned</h2>
+  <div class="cols">
+    <div><h3>Shaping an offer</h3><p>Turn a skill into a service people can understand and book, with a clear base and optional extras.</p></div>
+    <div><h3>Working with clients</h3><p>Agree on what the client needs before the event, then deliver what was promised.</p></div>
+    <div><h3>Running operations</h3><p>Write the process down, so good work can be repeated and improved.</p></div>
+    <div><h3>Building a brand</h3><p>Give the business its own name, website and portfolio, so clients can judge the work for themselves.</p></div>
+    <div><h3>Using AI tools</h3><p>Use AI to research and organize work, and check its output before relying on it.</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <div class="cols">
+    <div><h3>Education</h3><p>Computer engineering, University of Saskatchewan. <mark class="todo">Add graduation date.</mark></p></div>
+    <div><h3>Tools</h3><p>UVM, Typst, Git. <mark class="todo">Add languages, simulators and FPGA tools you could discuss in an interview.</mark></p></div>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <h2>Contact</h2>
+  <ul class="contact">
+    <li><mark class="todo">Add your email</mark></li>
+    <li><mark class="todo">Add LinkedIn</mark></li>
+    <li><mark class="todo">Add resume.pdf</mark></li>
+    <li><a href="https://github.com/EricPhong">GitHub</a></li>
+  </ul>
+</footer>
+</div>
+
+<script>
+// Music. To change the song, replace the ID (the part after "v=" in a YouTube link).
+// Browsers block sound until a visitor clicks, so the welcome screen starts it.
+const SONG = '3xFxxAt0ht4';
+const welcome = document.getElementById('welcome'), player = document.getElementById('player');
+welcome.querySelector('.main').addEventListener('click', () => {
+  player.innerHTML = `<iframe title="Music player" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${SONG}?autoplay=1&loop=1&playlist=${SONG}&playsinline=1"></iframe><button type="button">Stop music</button>`;
+  player.hidden = false;
+  document.body.classList.add('playing');
+  player.querySelector('button').addEventListener('click', () => {
+    player.innerHTML = ''; player.hidden = true; document.body.classList.remove('playing');
+  });
+});
+welcome.showModal();
+
+// Windowed-sinc low-pass filter, computed in the browser.
+const $ = id => document.getElementById(id);
+const bessel0 = x => { let s = 1, t = 1; for (let k = 1; k < 30; k++) { t *= (x / 2 / k) ** 2; s += t; } return s; };
+const windows = {
+  rect: () => 1,
+  hamming: (n, M) => .54 - .46 * Math.cos(2 * Math.PI * n / M),
+  blackman: (n, M) => .42 - .5 * Math.cos(2 * Math.PI * n / M) + .08 * Math.cos(4 * Math.PI * n / M),
+  kaiser: (n, M) => bessel0(6 * Math.sqrt(1 - (2 * n / M - 1) ** 2)) / bessel0(6)
+};
+function response(type, N, fc) {
+  const M = N - 1, h = [];
+  for (let n = 0; n < N; n++) {
+    const m = n - M / 2;
+    h.push((m === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * m) / (Math.PI * m)) * windows[type](n, M));
+  }
+  const gain = h.reduce((a, b) => a + b, 0), db = [];
+  for (let k = 0; k <= 1000; k++) {
+    let sum = 0;
+    for (let n = 0; n < N; n++) sum += h[n] * Math.cos(Math.PI * k / 1000 * (n - M / 2));
+    db.push(20 * Math.log10(Math.max(Math.abs(sum / gain), 1e-7)));
+  }
+  return db;
+}
+function draw() {
+  const N = +$('taps').value, fc = +$('cut').value, db = response($('win').value, N, fc);
+  const W = $('plot').clientWidth, H = $('plot').clientHeight, L = 58, R = 12, T = 12, B = 44;
+  const x = f => L + f / .5 * (W - L - R), y = d => T + (5 - Math.max(d, -100)) / 105 * (H - T - B);
+  let s = '';
+  for (let d = 0; d >= -100; d -= 20) s += `<path d="M${L} ${y(d)}H${W - R}" stroke="#a9c6a0"/><text x="${L - 8}" y="${y(d) + 5}" text-anchor="end">${d === 0 ? '0 dB' : '−' + -d}</text>`;
+  for (let f = 0; f <= .501; f += .1) s += `<path d="M${x(f)} ${T}V${H - B}" stroke="#a9c6a0"/><text x="${x(f)}" y="${H - B + 18}" text-anchor="middle">${f.toFixed(1)}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Frequency, cycles/sample</text>`;
+  s += `<path d="M${x(fc)} ${T}V${H - B}" stroke="#15291c" stroke-dasharray="5 5"/>`;
+  s += `<path d="M${db.map((d, k) => x(k / 2000).toFixed(1) + ' ' + y(d).toFixed(1)).join('L')}" fill="none" stroke="#2340b8" stroke-width="2.5" stroke-linejoin="round"/>`;
+  $('plot').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('plot').innerHTML = s;
+  $('nOut').value = N; $('fOut').value = fc.toFixed(2);
+  let k = Math.ceil(fc * 2000);
+  while (k < 1000 && db[k + 1] < db[k]) k++;
+  $('result').textContent = k < 995 ? `Highest stopband lobe: ${Math.max(...db.slice(k)).toFixed(0).replace('-', '−')} dB` : 'The transition band reaches the edge of the plot. Add taps or lower the cutoff.';
+}
+['win', 'taps', 'cut'].forEach(id => $(id).addEventListener('input', draw));
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>
