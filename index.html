@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d3b2e">
 <title>Eric Phong, computer engineering student</title>
 <meta name="description" content="Eric Phong studies computer engineering at the University of Saskatchewan and runs Phongtography Photos, an event photography business in Saskatoon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +18,8 @@
   To add a video:       <video src="demo.mp4" controls></video>  or link to YouTube
 -->
 <style>
-:root{--pad:#dfead6;--sheet:#f3f8ee;--rule:#a9c6a0;--ink:#15291c;--soft:#42594a;--pen:#2340b8;--red:#a82420}
+/* Colors: emerald page, dark emerald panels, ivory text, champagne gold accent */
+:root{color-scheme:dark;--pad:#0d3b2e;--sheet:#082a20;--rule:#376653;--ink:#f4efdf;--soft:#b5c7b8;--pen:#d9b968;--onpen:#082a20;--red:#8a1c1c}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--pad);color:var(--ink);font:400 1.0625rem/1.6 Archivo,"Helvetica Neue",Arial,sans-serif}
@@ -50,12 +52,12 @@ section{padding:5rem 0 0}
 svg text{font-family:Archivo,Arial,sans-serif;fill:var(--ink);font-size:14px}
 .box{fill:var(--pad);stroke:var(--ink);stroke-width:1.5}
 .dut{fill:var(--pen)}
-svg .on{fill:#fff}
+svg .on{fill:var(--onpen)}
 .wire{fill:none;stroke:var(--ink);stroke-width:1.5;marker-end:url(#a)}
 .axis{stroke:var(--soft);stroke-width:1.2}
 .dot{fill:var(--pen)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem 3rem;margin-top:2rem}
-.todo{background:#ffe3dc;color:var(--red);padding:.05em .3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.todo{background:#f7ddd3;color:var(--red);padding:.05em .3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .contact{font-size:1.2rem;display:flex;flex-wrap:wrap;gap:.6rem 2rem;padding:0;margin:1.5rem 0 0;list-style:none}
 footer{padding:5rem 0 3rem}
 @media(max-width:760px){.controls,.project{grid-template-columns:minmax(0,1fr)}section{padding-top:3.5rem}.intro{padding-top:1.5rem}}
@@ -66,7 +68,7 @@ footer{padding:5rem 0 3rem}
 .welcome[open]{display:grid;place-content:center;justify-items:start;gap:1.5rem}
 .welcome form{display:flex;flex-wrap:wrap;gap:1rem}
 button{font:inherit;font-weight:600;padding:.7rem 1.2rem;border:1.5px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer}
-button.main{background:var(--pen);color:#fff}
+button.main{background:var(--pen);color:var(--onpen)}
 .player{position:fixed;right:1rem;bottom:1rem;width:240px;background:var(--sheet);border:1px solid var(--soft)}
 .player iframe{display:block;width:100%;height:200px;border:0}
 .player button{width:100%;border:0;padding:.5rem}
@@ -117,7 +119,7 @@ body.playing footer{padding-bottom:18rem}
       <p><a href="https://phongtography.com">See the photography portfolio</a></p>
     </div>
     <svg viewBox="0 0 480 270" role="img" aria-label="A client job: enquiry, quote, event, then delivery">
-      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#15291c"/></marker></defs>
+      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--ink)"/></marker></defs>
       <path class="wire" d="M190 75H288"/><path class="wire" d="M360 102V166"/><path class="wire" d="M290 195H192"/>
       <rect class="box" x="50" y="48" width="140" height="54"/><rect class="box" x="290" y="48" width="140" height="54"/><rect class="dut" x="290" y="168" width="140" height="54"/><rect class="box" x="50" y="168" width="140" height="54"/>
       <g text-anchor="middle"><text x="120" y="80">Enquiry</text><text x="360" y="80">Quote</text><text class="on" x="360" y="200">Event</text><text x="120" y="200">Delivery</text></g>
@@ -232,11 +234,11 @@ function draw() {
   const W = $('plot').clientWidth, H = $('plot').clientHeight, L = 58, R = 12, T = 12, B = 44;
   const x = f => L + f / .5 * (W - L - R), y = d => T + (5 - Math.max(d, -100)) / 105 * (H - T - B);
   let s = '';
-  for (let d = 0; d >= -100; d -= 20) s += `<path d="M${L} ${y(d)}H${W - R}" stroke="#a9c6a0"/><text x="${L - 8}" y="${y(d) + 5}" text-anchor="end">${d === 0 ? '0 dB' : '−' + -d}</text>`;
-  for (let f = 0; f <= .501; f += .1) s += `<path d="M${x(f)} ${T}V${H - B}" stroke="#a9c6a0"/><text x="${x(f)}" y="${H - B + 18}" text-anchor="middle">${f.toFixed(1)}</text>`;
+  for (let d = 0; d >= -100; d -= 20) s += `<path d="M${L} ${y(d)}H${W - R}" style="stroke:var(--rule)"/><text x="${L - 8}" y="${y(d) + 5}" text-anchor="end">${d === 0 ? '0 dB' : '−' + -d}</text>`;
+  for (let f = 0; f <= .501; f += .1) s += `<path d="M${x(f)} ${T}V${H - B}" style="stroke:var(--rule)"/><text x="${x(f)}" y="${H - B + 18}" text-anchor="middle">${f.toFixed(1)}</text>`;
   s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Frequency, cycles/sample</text>`;
-  s += `<path d="M${x(fc)} ${T}V${H - B}" stroke="#15291c" stroke-dasharray="5 5"/>`;
-  s += `<path d="M${db.map((d, k) => x(k / 2000).toFixed(1) + ' ' + y(d).toFixed(1)).join('L')}" fill="none" stroke="#2340b8" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<path d="M${x(fc)} ${T}V${H - B}" style="stroke:var(--ink)" stroke-dasharray="5 5"/>`;
+  s += `<path d="M${db.map((d, k) => x(k / 2000).toFixed(1) + ' ' + y(d).toFixed(1)).join('L')}" fill="none" style="stroke:var(--pen)" stroke-width="2.5" stroke-linejoin="round"/>`;
   $('plot').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('plot').innerHTML = s;
   $('nOut').value = N; $('fOut').value = fc.toFixed(2);
