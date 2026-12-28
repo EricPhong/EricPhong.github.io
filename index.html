@@ -64,9 +64,26 @@ footer{padding:5rem 0 3rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .community{grid-template-columns:1fr}
 /* Welcome screen and music player */
-.welcome{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:1.5rem;background:var(--pad);color:var(--ink)}
-.welcome[open]{display:grid;place-content:center;justify-items:start;gap:1.5rem}
-.welcome form{display:flex;flex-wrap:wrap;gap:1rem}
+.welcome{--ember:#ff6a3a;--ash:#0b0807;--bone:#f3e8de;--dust:#b9a498;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;color:var(--bone);overflow:hidden;outline:0}
+.welcome::backdrop{background:transparent}
+.welcome[open]{display:flex;align-items:flex-end}
+.welcome canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:relative;display:grid;gap:1.75rem;width:100%;max-width:43rem;padding:clamp(1.5rem,5vw,4.5rem);transition:opacity .25s,transform .25s}
+.hud h1{font-size:clamp(2.7rem,7vw,5.8rem);font-weight:300;letter-spacing:-.02em;animation:wipe .5s 2s cubic-bezier(.2,.8,.2,1) both}
+.hud dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.5rem;margin:0;font-size:1rem;line-height:1.4}
+.hud dt{color:var(--ember)}
+.hud dd{margin:0;color:var(--bone)}
+.hud dt,.hud dd{animation:wipe .35s var(--d) cubic-bezier(.2,.8,.2,1) both}
+.hud form{display:flex;flex-wrap:wrap;gap:.8rem;animation:rise .4s 2.4s both}
+.hud button{border-color:var(--ember);color:var(--bone);background:rgb(11 8 7/.6)}
+.hud button.main{background:var(--ember);color:var(--ash)}
+.hud button:hover{background:var(--bone);border-color:var(--bone);color:var(--ash)}
+.hud :focus-visible{outline-color:var(--bone)}
+.welcome.ready .hud *{animation-delay:0s}
+.welcome.leaving .hud{opacity:0;transform:translateX(-2rem)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-.2em -.2em -.2em -.2em)}}
+@keyframes rise{from{opacity:0;transform:translateY(.8rem)}}
+@media(prefers-reduced-motion:reduce){.hud,.hud *{animation:none!important;transition:none}}
 button{font:inherit;font-weight:600;padding:.7rem 1.2rem;border:1.5px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer}
 button.main{background:var(--pen);color:var(--onpen)}
 .player{position:fixed;right:1rem;bottom:1rem;width:240px;background:var(--sheet);border:1px solid var(--soft)}
@@ -77,12 +94,236 @@ body.playing footer{padding-bottom:18rem}
 </head>
 <body>
 <dialog class="welcome" id="welcome" aria-labelledby="hello">
-  <h1 id="hello">Eric Phong</h1>
-  <form method="dialog">
-    <button class="main" value="music">Enter with music</button>
-    <button value="quiet">Enter without music</button>
-  </form>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hud">
+    <h1 id="hello">Eric Phong</h1>
+    <dl>
+      <dt style="--d:.3s">Frame</dt><dd style="--d:.4s">Computer engineering, USask</dd>
+      <dt style="--d:.7s">Optics</dt><dd style="--d:.8s">Phongtography Photos</dd>
+      <dt style="--d:1.1s">Base</dt><dd style="--d:1.2s">Saskatoon</dd>
+    </dl>
+    <form method="dialog">
+      <button class="main" value="music">Enter with music</button>
+      <button value="quiet">Enter without music</button>
+    </form>
+  </div>
 </dialog>
+<script>
+// Opening animation: a machine boots up, then the view pushes through its lens into the site.
+// Click or press a key to skip the boot. Visitors who ask for reduced motion get a still picture.
+(() => {
+  const BOOT = 2.4, PUSH = 1.5; // seconds: boot sequence, and the move through the lens
+  const dialog = document.getElementById('welcome'), canvas = document.getElementById('scene'), c = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const clamp = x => Math.min(1, Math.max(0, x)), span = (t, a, b) => clamp((t - a) / (b - a));
+  const out = x => 1 - (1 - x) ** 3, inOut = x => x * x * (3 - 2 * x), mix = (a, b, x) => a + (b - a) * x;
+  const LENS = 46, SIDES = 7;
+
+  // Armor plates, back to front, in units measured from the center of the lens.
+  // [points, tone 0-1, side]   side 2 = a mirrored pair, 1 = right half of one plate that crosses the middle, 0 = already whole
+  const PLATES = [
+    [[-150,-60, -172,-66, -222,-300, -214,-302], .5, 0],
+    [[-172,-40, -190,-46, -226,-196, -219,-198], .35, 0],
+    [[0,110, 74,110, 96,190, 150,420, 0,420], .1, 1],
+    [[0,-120, 120,-60, 120,100, 40,150, 0,150], .05, 1],
+    [[92,232, 176,196, 214,420, 60,420], .3, 2],
+    [[196,214, 262,132, 392,146, 470,250, 486,420, 214,420], .5, 2],
+    [[262,132, 392,146, 356,190, 272,184], .85, 2],
+    [[286,226, 420,240, 444,420, 300,420], .25, 2],
+    [[116,-66, 168,-84, 196,-24, 184,78, 142,104, 110,52], .35, 2],
+    [[136,-44, 162,-52, 176,-16, 168,56, 144,70, 130,36], .7, 2],
+    [[0,-178, 44,-170, 108,-124, 134,-56, 96,-48, 58,-76, 0,-86], .8, 1],
+    [[60,-150, 108,-124, 134,-56, 108,-52, 88,-104], .45, 2],
+    [[0,-90, 58,-80, 126,-44, 118,4, 66,-8, 40,-54, 0,-66], .5, 1],
+    [[66,2, 118,12, 124,62, 88,126, 50,146, 34,72], .65, 2],
+    [[88,126, 50,146, 60,176, 104,150], .25, 2],
+    [[0,68, 32,72, 48,144, 28,182, 0,190], .4, 1],
+    [[-15,-196, 0,-226, 15,-196, 20,-86, 0,-70, -20,-86], 1, 0]
+  ];
+  const VENTS = [[78,44, 110,52], [74,60, 108,68], [72,76, 102,84], [310,268, 404,278], [312,290, 408,300], [314,312, 412,322]];
+  const shapes = [];
+  for (const [half, tone, side] of PLATES) for (const m of side === 2 ? [-1, 1] : [1]) {
+    const path = new Path2D(), p = [...half];
+    if (side === 1) for (let i = half.length - 4; i > 0; i -= 2) p.push(-half[i], half[i + 1]);
+    let length = 0, top = 1e9, bottom = -1e9;
+    for (let i = 0; i < p.length; i += 2) {
+      path.lineTo(p[i] * m, p[i + 1]);
+      const j = (i + 2) % p.length;
+      length += Math.hypot(p[j] - p[i], p[j + 1] - p[i + 1]);
+      top = Math.min(top, p[i + 1]); bottom = Math.max(bottom, p[i + 1]);
+    }
+    path.closePath();
+    const lit = tone * (m < 0 ? .6 : 1), fill = c.createLinearGradient(60 * m, top, -20 * m, bottom);
+    fill.addColorStop(0, `rgb(${24 + 62 * lit} ${19 + 44 * lit} ${17 + 38 * lit})`);
+    fill.addColorStop(1, `rgb(${13 + 14 * lit} ${10 + 9 * lit} ${9 + 8 * lit})`);
+    shapes.push({ path, length, fill, rim: .25 + .5 * lit });
+  }
+
+  // Soft round sprite, reused for smoke and glow.
+  const puff = rgb => {
+    const s = document.createElement('canvas'), g = s.getContext('2d'); s.width = s.height = 128;
+    const f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    f.addColorStop(0, `rgb(${rgb}/1)`); f.addColorStop(.4, `rgb(${rgb}/.38)`); f.addColorStop(1, `rgb(${rgb}/0)`);
+    g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+    return s;
+  };
+  const fire = puff('214 62 24'), hot = puff('255 176 120'), smoke = puff('11 8 7');
+  const glow = (img, x, y, rx, ry, a) => { c.globalAlpha = clamp(a); c.drawImage(img, x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = 1; };
+
+  const rnd = Math.random;
+  const embers = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), z: .3 + rnd() ** 2 * 1.4, p: rnd() * 7 }));
+  const clouds = Array.from({ length: 12 }, (_, i) => ({ x: rnd() * 1.4, y: .2 + rnd() * .7, r: .25 + rnd() * .3, v: .008 + rnd() * .02, a: .35 + rnd() * .4 }));
+
+  let W, H, start = performance.now(), last = start, leftAt = 0;
+
+  function iris(R, open, turn) {
+    const hole = [], far = [], step = Math.PI * 2 / SIDES;
+    for (let i = 0; i < SIDES; i++) hole.push([Math.cos(turn + i * step) * R * open, Math.sin(turn + i * step) * R * open]);
+    for (let i = 0; i < SIDES; i++) {
+      const a = turn + (i - .5) * step + Math.PI / 2; // each blade edge runs on past the opening
+      far.push([hole[i][0] + Math.cos(a) * R * 2.2, hole[i][1] + Math.sin(a) * R * 2.2]);
+    }
+    c.save();
+    c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip();
+    for (let i = 0; i < SIDES; i++) {
+      const j = (i + 1) % SIDES, k = 16 + 12 * (1 + Math.cos(turn + i * step - 5.4));
+      c.beginPath(); c.moveTo(...hole[i]); c.lineTo(...far[i]); c.lineTo(...far[j]); c.lineTo(...hole[j]); c.closePath();
+      c.fillStyle = `rgb(${k + 5} ${k} ${k - 2})`; c.fill();
+      c.beginPath(); c.moveTo(...hole[i]); c.lineTo(...far[i]);
+      c.strokeStyle = 'rgb(255 120 70/.55)'; c.lineWidth = R * .014; c.stroke();
+    }
+    c.restore();
+    const shape = new Path2D(); hole.forEach(v => shape.lineTo(...v)); shape.closePath();
+    return shape;
+  }
+
+  function frame(now) {
+    const t = still ? 99 : (now - start) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+    const q = leftAt ? (now - leftAt) / 1000 / PUSH : 0;
+    const push = clamp(q / .68) ** 3, open = inOut(span(q, .5, 1));
+    const wide = W > H * 1.05, diag = Math.hypot(W, H);
+    const base = wide ? Math.min(H / 560, W / 900) : Math.min(H / 850, W / 430);
+    const S = base * (diag * .64 / LENS / base) ** push;           // zoom at a steady rate
+    const pan = 1 - (1 - clamp(q / .5)) ** 2;
+    const X = mix(W * (wide ? .69 : .5), W / 2, pan), Y = mix(H * (wide ? .47 : .3), H / 2, pan) + Math.sin(t * .9) * 3 * base * (1 - pan) * !still;
+    const power = still ? 1 : span(t, 1.75, 1.95), sky = out(span(t, .5, 2.2));
+
+    // Burning sky
+    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#0b0807'; c.fillRect(0, 0, W, H);
+    glow(fire, X, Y + 60 * base, W * .8, H * .62, .8 * sky);
+    glow(hot, X + 40 * base, Y + 20 * base, 330 * base, 250 * base, .5 * sky);
+    for (const k of clouds) {
+      if (!still) k.x = (k.x + k.v * dt) % 1.6;
+      glow(smoke, (k.x - .3) * W, k.y * H, k.r * W * 1.3, k.r * H * .5, k.a);
+    }
+
+    // Machine: outline first, then the armor fills in
+    c.save(); c.translate(X, Y); c.scale(S, S); c.lineJoin = 'round';
+    shapes.forEach((s, i) => {
+      const at = i / shapes.length * .7, solid = span(t, .9 + at, 1.3 + at), line = out(span(t, .1 + at, .9 + at));
+      if (solid) { c.globalAlpha = solid; c.fillStyle = s.fill; c.fill(s.path); }
+      if (line) {
+        c.globalAlpha = mix(1, s.rim, solid);
+        c.setLineDash([s.length * line, s.length]);
+        c.strokeStyle = '#ff7c4c'; c.lineWidth = 1.3; c.stroke(s.path);
+      }
+    });
+    c.setLineDash([]); c.globalAlpha = power * .9; c.strokeStyle = '#ff6a3a'; c.lineWidth = 3.5;
+    c.beginPath();
+    for (const [a, b, d, e] of VENTS) for (const m of [-1, 1]) { c.moveTo(a * m, b); c.lineTo(d * m, e); }
+    c.stroke();
+
+    // Lens
+    const shown = span(t, 1, 1.4);
+    c.globalAlpha = shown;
+    c.fillStyle = '#0d0a09'; c.beginPath(); c.arc(0, 0, LENS + 15, 0, 7); c.fill();
+    c.strokeStyle = '#6d5146'; c.lineWidth = 2; c.stroke();
+    c.lineWidth = 5; c.strokeStyle = '#2c211d'; c.setLineDash([2.4, 2.4]);
+    c.beginPath(); c.arc(0, 0, LENS + 9, 0, 7); c.stroke(); c.setLineDash([]);
+    const settle = still ? 0 : Math.exp(-Math.max(0, t - 1.75) * 5) * Math.cos((t - 1.75) * 14) * .22;
+    const aperture = mix(power * (.36 + settle + (still ? 0 : Math.sin(t * 1.3) * .012)) * (1 - .35 * span(q, 0, .2)), 1, open);
+    c.fillStyle = `rgb(${mix(20, 255, power)} ${mix(14, 128, power)} ${mix(12, 76, power)})`;
+    c.beginPath(); c.arc(0, 0, LENS, 0, 7); c.fill();
+    const hole = iris(LENS, Math.max(.02, aperture), .3 + aperture * 1.5);
+    c.globalAlpha = 1;
+    if (power && !open) {
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, LENS * aperture);
+      g.addColorStop(0, '#fff3e6'); g.addColorStop(.55, '#ffb27e'); g.addColorStop(1, '#ff6a3a');
+      c.globalAlpha = power; c.fillStyle = g; c.fill(hole); c.globalAlpha = 1;
+    }
+    c.globalCompositeOperation = 'lighter';
+    const flash = still ? 0 : power * Math.exp(-Math.max(0, t - 1.85) * 4);
+    const haze = 1 - span(q, .3, .55);
+    glow(fire, 0, 0, 130 + 260 * flash, 130 + 260 * flash, power * .6 * haze);
+    glow(hot, 0, 0, 240 + 420 * flash, 5 + 7 * flash, power * (.55 + flash) * haze);
+    c.globalCompositeOperation = 'source-over';
+
+    // Lock-on brackets close around the lens as it powers up
+    const lock = out(span(t, 1.1, 1.75)), seen = lock * (1 - span(t, 2.1, 2.5)) * !still;
+    if (seen) {
+      const r = mix(230, 82, lock);
+      c.globalAlpha = seen; c.strokeStyle = '#f3e8de'; c.lineWidth = 2; c.beginPath();
+      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { c.moveTo(a * r, b * (r - 22)); c.lineTo(a * r, b * r); c.lineTo(a * (r - 22), b * r); }
+      c.stroke(); c.globalAlpha = 1;
+    }
+    // Leaving: cut the opening out of the picture so the site shows through
+    if (open) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = clamp(open * 5); c.fill(hole); }
+    c.restore();
+
+    // Darken behind the words
+    if (q < .2) {
+      c.globalAlpha = 1 - q / .2;
+      const g = wide ? c.createLinearGradient(0, 0, W * .62, 0) : c.createLinearGradient(0, H, 0, H * .42);
+      g.addColorStop(0, 'rgb(11 8 7/.92)'); g.addColorStop(wide ? .5 : .6, `rgb(11 8 7/${wide ? .6 : .85})`); g.addColorStop(1, 'rgb(11 8 7/0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+
+    // Embers on the wind; they stream outward during the push
+    c.lineCap = 'round';
+    for (const e of embers) {
+      if (!still) { e.x += (.035 + Math.sin(t + e.p) * .02) * e.z * dt; e.y -= .06 * e.z * dt; }
+      if (e.y < -.02 || e.x > 1.02) { e.y = e.y < -.02 ? 1.02 : rnd(); e.x = e.x > 1.02 ? -.02 : rnd(); }
+      const far = 1 + push * 5, x = W / 2 + (e.x * W - W / 2) * far, y = H / 2 + (e.y * H - H / 2) * far;
+      c.globalAlpha = sky * (1 - open) * (.35 + .45 * Math.sin(t * 3 + e.p) ** 2);
+      c.strokeStyle = e.z > 1 ? '#ffc79c' : '#ff7a45'; c.lineWidth = e.z * 1.7;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4 * e.z + (x - W / 2) * push * .12, y + 5 * e.z + (y - H / 2) * push * .12); c.stroke();
+    }
+    c.globalAlpha = 1;
+
+    if (t >= BOOT) dialog.classList.add('ready');
+    if (q >= 1) return dialog.close();
+    if (!still && dialog.open) requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    if (!dialog.open) return;
+    W = dialog.clientWidth; H = dialog.clientHeight;
+    const d = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (W * H))); // cap the pixel count so big screens stay smooth
+    canvas.width = W * d; canvas.height = H * d;
+    if (still) frame(performance.now());
+  }
+  // During the boot, a click or key press skips ahead instead of pressing a button nobody can see yet.
+  const skip = e => {
+    if (still || dialog.classList.contains('ready') || ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.repeat) return;
+    start = Math.min(start, performance.now() - BOOT * 1000); dialog.classList.add('ready');
+  };
+  dialog.addEventListener('click', skip, true);
+  dialog.addEventListener('keydown', skip, true);
+  dialog.querySelector('form').addEventListener('submit', e => {
+    if (still) return;
+    e.preventDefault();
+    if (!leftAt) { leftAt = performance.now(); dialog.classList.add('leaving'); }
+  });
+  addEventListener('resize', resize);
+  dialog.showModal();
+  resize();
+  if (!still) requestAnimationFrame(frame);
+})();
+</script>
 <aside class="player" id="player" aria-label="Music" hidden></aside>
 
 <div class="wrap">
@@ -197,6 +438,7 @@ body.playing footer{padding-bottom:18rem}
 const SONG = '3xFxxAt0ht4';
 const welcome = document.getElementById('welcome'), player = document.getElementById('player');
 welcome.querySelector('.main').addEventListener('click', () => {
+  if (player.innerHTML) return;
   player.innerHTML = `<iframe title="Music player" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${SONG}?autoplay=1&loop=1&playlist=${SONG}&playsinline=1"></iframe><button type="button">Stop music</button>`;
   player.hidden = false;
   document.body.classList.add('playing');
@@ -204,7 +446,6 @@ welcome.querySelector('.main').addEventListener('click', () => {
     player.innerHTML = ''; player.hidden = true; document.body.classList.remove('playing');
   });
 });
-welcome.showModal();
 
 // Windowed-sinc low-pass filter, computed in the browser.
 const $ = id => document.getElementById(id);
